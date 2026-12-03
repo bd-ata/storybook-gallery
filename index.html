@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>✳ 故事發芽所 STORY LAB 繪本圖書館</title>
+  <title>🌿 故事發芽所 STORY LAB 繪本圖書館</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
   <style>
     :root {
       --bg: #fdfaf5;
@@ -283,10 +284,19 @@
     }
     footer {
       text-align: center;
-      padding: 24px;
+      padding: 28px 24px 36px;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       border-top: 1px solid var(--border);
+    }
+    .counter-wrap {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
   </style>
 </head>
@@ -297,8 +307,8 @@
   </div>
 
   <header>
-    <h1>✳ 故事發芽所 STORY LAB 繪本圖書館</h1>
-    <p>學生原創故事構想 × Gemini Storybook 互動繪本成果展</p>
+    <h1>✳ 故事發芽所 STORY LAB 繪本圖書館 📚🌿</h1>
+    <p>✨ 學生原創故事構想 × Gemini Storybook 互動繪本成果展 ✨</p>
     <div class="stats-bar">
       <span id="statTotal">共 0 件作品</span>
       <span>｜</span>
@@ -309,17 +319,17 @@
   <main class="container">
     <section class="controls">
       <div class="search-box">
-        <input id="searchInput" type="text" placeholder="搜尋班級座號、繪本標題或故事關鍵字..." />
+        <input id="searchInput" type="text" placeholder="🔍 搜尋班級座號、繪本標題或故事關鍵字..." />
       </div>
       <div class="filter-group" id="topicFilters">
-        <button class="pill active" data-topic="ALL">全部主題</button>
-        <button class="pill" data-topic="防災教育">防災教育</button>
-        <button class="pill" data-topic="交通安全">交通安全</button>
-        <button class="pill" data-topic="環境保護">環境保護</button>
+        <button class="pill active" data-topic="ALL">🌈 全部主題</button>
+        <button class="pill" data-topic="防災教育">🛡️ 防災教育</button>
+        <button class="pill" data-topic="交通安全">🚦 交通安全</button>
+        <button class="pill" data-topic="環境保護">🌿 環境保護</button>
       </div>
       <label class="toggle-wrap">
         <input type="checkbox" id="onlyReadyToggle" />
-        只顯示已上架繪本
+        ✅ 只顯示已上架繪本
       </label>
     </section>
 
@@ -329,7 +339,13 @@
   </main>
 
   <footer>
-    ✳ 故事發芽所 STORY LAB 繪本圖書館 · 資料由 Google 試算表即時同步
+    <div>🌿 ✳ 故事發芽所 STORY LAB 繪本圖書館 📚 · 資料由 Google 試算表即時同步 ✨</div>
+    <div class="counter-wrap">
+      <span>👀 瀏覽人次：</span>
+      <!--計數器的圖像已被設定的鏈接站點。不要執行代碼的任何修改。-->
+      <a href="https://www.stylemap.co.jp/" title="網站計數器" aria-label="網站計數器"><span class="f-counter" data-dir="68" data-id="1796280442"></span></a>
+      <script src="https://www.f-counter.net/js-counter/counter.js" async></script>
+    </div>
   </footer>
 
   <script>
@@ -427,6 +443,13 @@
       return "topic-other";
     }
 
+    function topicIcon(topic) {
+      if (topic.includes("防災")) return "🛡️";
+      if (topic.includes("交通")) return "🚦";
+      if (topic.includes("環境")) return "🌿";
+      return "✨";
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -441,8 +464,8 @@
       const gallery = document.getElementById("gallery");
 
       const readyCount = allBooks.filter(b => b.url.startsWith("http")).length;
-      document.getElementById("statTotal").textContent = `共 ${allBooks.length} 件作品`;
-      document.getElementById("statReady").textContent = `已上架 ${readyCount} 本繪本`;
+      document.getElementById("statTotal").textContent = `🌱 共 ${allBooks.length} 件作品`;
+      document.getElementById("statReady").textContent = `📖 已上架 ${readyCount} 本繪本`;
 
       const filtered = allBooks.filter(b => {
         const matchTopic = activeTopic === "ALL" || b.topic === activeTopic;
@@ -476,8 +499,8 @@
         return `
           <article class="card">
             <div class="card-top">
-              <span class="seat-badge">${escapeHtml(b.seat)}</span>
-              <span class="topic-tag ${topicClass(b.topic)}">${escapeHtml(b.topic)}</span>
+              <span class="seat-badge">🌱 ${escapeHtml(b.seat)}</span>
+              <span class="topic-tag ${topicClass(b.topic)}">${topicIcon(b.topic)} ${escapeHtml(b.topic)}</span>
             </div>
             <h3>${escapeHtml(displayTitle)}</h3>
             <div class="style-line">🎨 畫風：${escapeHtml(b.style || "自由創作")}</div>
