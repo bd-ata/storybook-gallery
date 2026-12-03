@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>班級 AI 繪本圖書館</title>
+  <title>✳ 故事發芽所 STORY LAB 繪本圖書館</title>
   <style>
     :root {
       --bg: #fdfaf5;
@@ -196,6 +196,61 @@
       margin: 0 0 18px;
       flex-grow: 1;
     }
+    .prompt-box {
+      margin: 0 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #faf8f4;
+      font-size: 0.86rem;
+    }
+    .prompt-box summary {
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #3d5a80;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .prompt-box summary::-webkit-details-marker { display: none; }
+    .prompt-box summary::after {
+      content: "▾";
+      font-size: 0.9rem;
+      transition: transform 0.2s;
+    }
+    .prompt-box[open] summary::after {
+      transform: rotate(180deg);
+    }
+    .prompt-content {
+      padding: 0 12px 12px;
+      color: #4a5568;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      line-height: 1.55;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .btn-copy {
+      margin-top: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #3d5a80;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .btn-copy:hover {
+      background: #3d5a80;
+      color: #fff;
+      border-color: #3d5a80;
+    }
     .btn-read {
       display: inline-block;
       text-align: center;
@@ -242,7 +297,7 @@
   </div>
 
   <header>
-    <h1>📚 班級 AI 繪本圖書館</h1>
+    <h1>✳ 故事發芽所 STORY LAB 繪本圖書館</h1>
     <p>學生原創故事構想 × Gemini Storybook 互動繪本成果展</p>
     <div class="stats-bar">
       <span id="statTotal">共 0 件作品</span>
@@ -274,7 +329,7 @@
   </main>
 
   <footer>
-    班級 AI 繪本成果展示網站 · 資料由 Google 試算表即時同步
+    ✳ 故事發芽所 STORY LAB 繪本圖書館 · 資料由 Google 試算表即時同步
   </footer>
 
   <script>
@@ -347,6 +402,7 @@
       const iTitle = idx("繪本標題");
       const iSummary = idx("主角與構想摘要");
       const iStyle = idx("畫風");
+      const iPrompt = idx("完整提示詞");
       const iStatus = idx("製作狀態");
       const iUrl = idx("Storybook連結");
 
@@ -358,6 +414,7 @@
           title: r[iTitle] || "",
           summary: r[iSummary] || "",
           style: r[iStyle] || "",
+          prompt: iPrompt >= 0 ? (r[iPrompt] || "") : "",
           status: r[iStatus] || "",
           url: (r[iUrl] || "").trim()
         }));
@@ -390,7 +447,7 @@
       const filtered = allBooks.filter(b => {
         const matchTopic = activeTopic === "ALL" || b.topic === activeTopic;
         const matchReady = !onlyReady || b.url.startsWith("http");
-        const hay = `${b.seat} ${b.title} ${b.summary} ${b.style} ${b.topic}`.toLowerCase();
+        const hay = `${b.seat} ${b.title} ${b.summary} ${b.style} ${b.topic} ${b.prompt || ''}`.toLowerCase();
         const matchQuery = !query || hay.includes(query);
         return matchTopic && matchReady && matchQuery;
       });
@@ -400,12 +457,21 @@
         return;
       }
 
-      gallery.innerHTML = filtered.map(b => {
+      gallery.innerHTML = filtered.map((b, idx) => {
         const hasLink = b.url.startsWith("http");
         const displayTitle = b.title ? b.title : `${b.seat} 的${b.topic}繪本`;
         const btnHtml = hasLink
           ? `<a class="btn-read" href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer">📖 開啟繪本閱讀 ↗</a>`
           : `<span class="btn-pending">⏳ 繪本製作中，敬請期待</span>`;
+        const promptHtml = b.prompt
+          ? `<details class="prompt-box">
+               <summary>📝 查看完整提示詞</summary>
+               <div class="prompt-content">
+                 <div>${escapeHtml(b.prompt)}</div>
+                 <button type="button" class="btn-copy" data-idx="${idx}">📋 複製完整提示詞</button>
+               </div>
+             </details>`
+          : "";
 
         return `
           <article class="card">
@@ -416,10 +482,26 @@
             <h3>${escapeHtml(displayTitle)}</h3>
             <div class="style-line">🎨 畫風：${escapeHtml(b.style || "自由創作")}</div>
             <p class="summary">${escapeHtml(b.summary)}</p>
+            ${promptHtml}
             ${btnHtml}
           </article>
         `;
       }).join("");
+
+      gallery.querySelectorAll(".btn-copy").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const book = filtered[Number(btn.dataset.idx)];
+          if (!book || !book.prompt) return;
+          try {
+            await navigator.clipboard.writeText(book.prompt);
+            const orig = btn.textContent;
+            btn.textContent = "✅ 已複製！";
+            setTimeout(() => { btn.textContent = orig; }, 1500);
+          } catch (e) {
+            alert("複製失敗，請手動選取文字複製。");
+          }
+        });
+      });
     }
 
     async function init() {
@@ -435,16 +517,19 @@
       }
 
       try {
-        const res = await fetch(csvUrl, { cache: "no-store" });
-        if (!res.ok) throw new Error("無法讀取試算表 CSV");
+        const res = await fetch(csvUrl);
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const text = await res.text();
         const rows = parseCSV(text);
         allBooks = mapRowsToBooks(rows);
-        // 若已有上架作品，預設可維持顯示全部，讓學生也能看到製作進度
         render();
       } catch (err) {
+        const isLocalFile = window.location.protocol === "file:";
+        const hint = isLocalFile
+          ? "偵測到您正在電腦本機直接開啟（file://），瀏覽器安全機制會阻擋本機網頁讀取 Google 試算表。<br>請直接將資料夾拖曳到 <strong>Netlify Drop</strong>（app.netlify.com/drop）上架，透過 https:// 網址開啟即可正常同步！"
+          : "請確認 Google 試算表「發佈到網路」時，沒有勾選「僅限網域內使用者存取」，且分頁已選擇「繪本進度表」與「CSV」格式。";
         document.getElementById("gallery").innerHTML =
-          `<div class="empty-state">讀取試算表失敗，請確認已將「繪本進度表」發佈為 CSV 格式。<br><small>${escapeHtml(err.message)}</small></div>`;
+          `<div class="empty-state">讀取試算表失敗（${escapeHtml(err.message)}）<br><br>${hint}</div>`;
       }
     }
 
